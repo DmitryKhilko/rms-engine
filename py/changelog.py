@@ -15,8 +15,8 @@
 Такой `index.md` отвечает за свою папку: в его журнал попадают коммиты, изменившие любой файл этой папки (`.md`, `.json`,
 картинки…) и её подпапок, кроме подпапок, у которых есть собственный `index.md` с журналом. Например:
 
-* `sf-create/index.md` — все файлы `sf-create/`, включая `sf-create/api/*.json`;
-* `dict-product-type/index.md` — только файлы, лежащие прямо в `dict-product-type/` (`fr.md`, `uc.md`, …): подпапки
+* `sf-list/index.md` — все файлы `sf-list/`, включая `sf-list/api/*.json`;
+* `dict-product-type/index.md` — только файлы, лежащие прямо в `dict-product-type/` (`dr.md`, `uc.md`, …): подпапки
   `sf-*` ведут свои журналы.
 
 В остальных файлах журнал не ведётся: заголовок журнала в них скрипт не трогает и выводит предупреждение.
@@ -48,6 +48,8 @@
 Полная перезапись выбрана намеренно: журнал всегда повторяет историю git, без дублей и сбоев порядка.
 Для этого нужна полная история репозитория (в CI — checkout с `fetch-depth: 0`).
 Если переименовать или перенести саму папку раздела, история до переноса в версию не попадёт.
+Журнал методики движка считается тем же скриптом по истории движка: `--docs engine/catalog --repo-url <адрес движка>`
+(см. py/catalog.py).
 Настройки (названия полей, формат даты, подписи) — в py/config.py.
 Сторонние пакеты не нужны: только стандартная библиотека Python 3.10+ и git.
 """
@@ -205,7 +207,7 @@ def apply(text: str, history: History, url: str) -> str | None:
 # Запуск
 # ---------------------------------------------------------------------------
 
-def sync(docs_dir: Path, config: Path, dry_run: bool, check: bool) -> int:
+def sync(docs_dir: Path, config: Path, dry_run: bool, check: bool, url_override: str = "") -> int:
     root_out = git(docs_dir, "rev-parse", "--show-toplevel")
     if not root_out:
         print("Журналы не обновлены: папка не входит в git-репозиторий.", file=sys.stderr)
@@ -214,7 +216,7 @@ def sync(docs_dir: Path, config: Path, dry_run: bool, check: bool) -> int:
     if (git(root, "rev-parse", "--is-shallow-repository") or "").strip() == "true":
         print("ВНИМАНИЕ: неполная история (shallow clone) — версии будут посчитаны неверно. "
               "В CI нужен checkout с fetch-depth: 0.")
-    url = repo_url(config)
+    url = url_override or repo_url(config)
     if not url:
         print("repo_url в zensical.toml не задан: версии в журнале будут без ссылок на коммиты.")
 
@@ -265,6 +267,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Версии и «Журнал изменений» разделов требований по истории git.")
     parser.add_argument("--docs", type=Path, default=DOCS_DIR, help="папка с исходниками сайта (по умолчанию docs/)")
     parser.add_argument("--config", type=Path, default=ZENSICAL_CONFIG, help="файл с repo_url (zensical.toml)")
+    parser.add_argument("--repo-url", default="",
+                        help="адрес репозитория для ссылок на коммиты; если задан, repo_url из --config не читается")
     parser.add_argument("--dry-run", action="store_true", help="только отчёт, файлы не изменяются")
     parser.add_argument("--check", action="store_true",
                         help="только сверить, файлы не изменяются: код возврата 1, если версии или журналы устарели")
@@ -272,7 +276,7 @@ def main(argv: list[str] | None = None) -> int:
     if not args.docs.is_dir():
         print(f"Папка не найдена: {args.docs}", file=sys.stderr)
         return 1
-    return sync(args.docs.resolve(), args.config, args.dry_run, args.check)
+    return sync(args.docs.resolve(), args.config, args.dry_run, args.check, args.repo_url.rstrip("/"))
 
 
 if __name__ == "__main__":

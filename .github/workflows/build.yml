@@ -11,8 +11,9 @@ name: rms-build
 #
 # Выполняется в контексте репозитория продукта (github.repository — продукт). Одно задание, шаги идут подряд:
 #   1) скачать репозиторий продукта (с полной историей) и движок (в папку engine/);
-#   2) обновить общие настройки сайта в zensical.toml, пересчитать версии и журналы изменений, статусы, значки
-#      и приоритеты, собрать меню и дашборд (скрипты engine/py) и закоммитить изменённые файлы в main продукта;
+#   2) обновить общие настройки сайта в zensical.toml, пересчитать версии и журналы изменений, подключить каталог движка
+#      (методику), сформировать типовой текст и сценарии, пересчитать статусы, значки и приоритеты, собрать меню
+#      и дашборд (скрипты engine/py) и закоммитить изменённые файлы продукта в его main;
 #   3) собрать сайт (тема — engine/custom) и опубликовать на GitHub Pages продукта.
 on:
   workflow_call:
@@ -63,12 +64,14 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      # Движок — в папку engine/ (в .gitignore продукта, в коммиты не попадает)
+      # Движок — в папку engine/ (в .gitignore продукта, в коммиты не попадает). Полная история нужна для версии и
+      # журнала изменений методики (catalog/methodology).
       - uses: actions/checkout@v7
         with:
           repository: ${{ inputs.engine_repository }}
           ref: ${{ inputs.engine_ref }}
           path: engine
+          fetch-depth: 0
           token: ${{ secrets.engine_token || github.token }}
 
       - uses: actions/setup-python@v7
@@ -117,6 +120,19 @@ jobs:
       - name: Update versions and change history
         run: python engine/py/changelog.py
 
+      # Методика общая для всех продуктов и хранится в движке: её версия и журнал считаются по истории движка, затем
+      # каталог копируется в docs/ продукта (docs/methodology в .gitignore продукта, в коммиты не попадает).
+      - name: Update methodology version and change history
+        run: python engine/py/changelog.py --docs engine/catalog --repo-url "${{ github.server_url }}/${{ inputs.engine_repository }}"
+
+      - name: Add engine catalog to docs
+        run: python engine/py/catalog.py
+
+      # Типовой текст FR и AR между маркерами в fr.md и типовые сценарии (ac/*.generated.feature) детальных
+      # функциональностей поддерживаемых видов (сейчас LIST); сформированные файлы коммитятся в продукт.
+      - name: Generate typical text and scenarios
+        run: python engine/py/generate.py
+
       # Поля priority, status и icon в метаданных F и SF; статус или приоритет не из списка — ошибка, публикации не будет.
       - name: Update statuses, icons and priorities
         run: python engine/py/status.py
@@ -134,11 +150,12 @@ jobs:
       # и публикация не выполняется.
       - name: Commit generated docs
         run: |
-          if [ -n "$(git status --porcelain docs zensical.toml)" ]; then
+          if [ -n "$(git status --porcelain -- docs zensical.toml ':(exclude)docs/methodology')" ]; then
             git config user.name  "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add docs zensical.toml
-            git commit -m "docs: автоматическое обновление настроек, версий, журналов, статусов, меню и дашборда [skip ci]"
+            git reset -q -- docs/methodology   # копия каталога движка в репозиторий продукта не попадает
+            git commit -m "docs: автоматическое обновление настроек, версий, журналов, типового текста, сценариев, статусов, меню и дашборда [skip ci]"
             git push origin HEAD:main
           else
             echo "Сформированные страницы без изменений."

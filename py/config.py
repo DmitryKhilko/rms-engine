@@ -60,6 +60,38 @@ REPO_URL_RE = re.compile(r'^repo_url\s*=\s*"([^"]+)"', re.MULTILINE)
 
 
 # ===========================================================================
+# КАТАЛОГ ДВИЖКА (catalog.py)
+# ===========================================================================
+# Общее для всех продуктов (методика ведения требований) хранится в папке catalog/ движка и при сборке копируется в
+# docs/ продукта: (папка каталога относительно корня движка, папка назначения относительно docs/). Папки назначения
+# перечислены в .gitignore продукта.
+
+CATALOG_COPIES = [
+    ("catalog/methodology", "methodology"),
+]
+
+
+# ===========================================================================
+# ГЕНЕРАТОРЫ (generate.py)
+# ===========================================================================
+# Генераторы строят из требований типовые сценарии и типовой текст. Поддерживаемые виды SF — GENERATED_KINDS; SF
+# другого вида пропускается с сообщением. Описание вида и шаблоны типового текста — в методике (каталог движка).
+
+GENERATED_KINDS = {"LIST"}
+KIND_DOCS = ENGINE_ROOT / "catalog" / "methodology" / "kinds"   # описание вида: <вид в нижнем регистре>.md
+AC_DIR = "ac"                                                   # папка сценариев SF и SF-G
+TEMPLATE_SUFFIX = ".template.feature"                           # шаблон сценариев SF-G
+GENERATED_SUFFIX = ".generated.feature"                         # типовые сценарии SF: <папка SF>.generated.feature
+GLOBAL_GENERATED_SUFFIX = ".global.generated.feature"           # развёрнутые шаблоны: <папка SF>.global.generated.feature
+GENERATED_HEADER = "# Сформировано движком rms-engine (generate.py) по требованиям: вручную не редактировать."
+TEXT_BEGIN = "<!-- BEGIN GENERATED {key} — типовой текст вида, вручную не редактируйте -->"
+TEXT_END = "<!-- END GENERATED {key} -->"
+TEXT_BLOCK_RE = re.compile(r"<!-- BEGIN GENERATED (?P<key>[A-Z]+ [A-Z]+-\d+)[^\n]*-->\n.*?<!-- END GENERATED (?P=key) -->",
+                           re.DOTALL)
+PAIRWISE_LIMIT = 50                                             # строк @each и @pairwise в одном сценарии
+
+
+# ===========================================================================
 # ОБЩИЕ НАСТРОЙКИ САЙТА (site_settings.py)
 # ===========================================================================
 # Тема и расширения Markdown общие для всех продуктов: файл SITE_BASE движка. site_settings.py переписывает им блок
@@ -102,6 +134,16 @@ NAV = [
         ("Бизнес-требования", "requirements/business-context/business-requirements.md"),
         REGISTRY,
     ]),
+    ("Методика", [
+        "methodology/index.md",
+        ("Виды функциональностей", [
+            "methodology/kinds/index.md",
+            ("Список (LIST)", "methodology/kinds/list.md"),
+        ]),
+        ("Правила тест-дизайна", "methodology/test-design.md"),
+        ("Каталог шагов", "methodology/steps-catalog.md"),
+        ("Термины", "methodology/glossary.md"),
+    ]),
     ("Архив", "requirements-archive/index.md"),
 ]
 
@@ -116,9 +158,18 @@ REGISTRY_LEAD = [
     ("Глобальные требования", [
         f"{GLOBAL_DIR}/index.md",
         ("Дизайн-система", f"{GLOBAL_DIR}/design-system/index.md"),
-        ("Глобальные AR", f"{GLOBAL_DIR}/ar.md"),
-        ("Глобальные NFR", f"{GLOBAL_DIR}/nfr.md"),
-        ("Глобальные SR", f"{GLOBAL_DIR}/sr.md"),
+        ("Глобальные AR", [
+            f"{GLOBAL_DIR}/ar/index.md",
+            ("AR", f"{GLOBAL_DIR}/ar/ar.md"),
+        ]),
+        ("Глобальные NFR", [
+            f"{GLOBAL_DIR}/nfr/index.md",
+            ("NFR", f"{GLOBAL_DIR}/nfr/nfr.md"),
+        ]),
+        ("Глобальные SR", [
+            f"{GLOBAL_DIR}/sr/index.md",
+            ("SR", f"{GLOBAL_DIR}/sr/sr.md"),
+        ]),
         GLOBAL_SF,
     ]),
 ]
@@ -139,11 +190,6 @@ ORDER_KEY = "order"
 FOLDER_TITLES = {
     "f": "Общие",
     "sf-list": "Список",
-    "sf-read": "Карточка",
-    "sf-create": "Создание",
-    "sf-update": "Изменение",
-    "sf-activation": "Активация",
-    "sf-delete": "Удаление",
 }
 
 # Файлы внутри фичи и её подпапок (кроме index.md): имя файла → название в меню. Порядок в словаре — порядок в меню;
@@ -169,7 +215,7 @@ GLOBAL_SF_PREFIX = "sf-g-"
 # папки (с предупреждением). Порядок — поле `order` в метаданных index.md (меньше — выше, как у фич), без него — после,
 # по имени папки.
 
-# Название SF — текст после ID в заголовке SF в index.md («## SF-PT-CREATE. Создание записи {#sf-pt-create}»)
+# Название SF — текст после ID в заголовке SF в index.md («## SF-PT-LIST. Список видов изделий {#sf-pt-list}»)
 SF_TITLE_RE = re.compile(
     r"^#{1,6}[ \t]+SF-[A-Z0-9]+(?:-[A-Z0-9]+)*\.[ \t]+(?P<title>.+?)(?:[ \t]*\{[^}\n]*\})?[ \t]*$", re.MULTILINE)
 
@@ -254,7 +300,7 @@ STATUS_DESCRIPTIONS = {
 FR_FILE = "fr.md"                                    # функциональные требования SF
 FR_HEADING_RE = re.compile(r"^#{2,3}[ \t]+(?P<id>FR-[A-Z0-9]+(?:-[A-Z0-9]+)*)\b", re.MULTILINE)
 ACCEPTANCE_MARK = "```gherkin"                       # критерии приёмки внутри блока FR
-# ID требования в начале заголовка; после ID — точка и название («## FR-PT-CREATE-001. Создание записи…»), якорь или
+# ID требования в начале заголовка; после ID — точка и название («## FR-PT-LIST-001. Получение страницы…»), якорь или
 # конец строки
 REQUIREMENT_ID_RE = re.compile(
     r"^#{1,3}[ \t]+(?P<id>(?:F|SF|FR|DR|AR|UC|NFR|UI)-[A-Z0-9]+(?:-[A-Z0-9]+)*)(?=[.: \t{]|$)", re.MULTILINE)

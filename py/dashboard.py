@@ -59,6 +59,11 @@ NO_PRIORITY = "не указан"
 # Данные
 # ---------------------------------------------------------------------------
 
+def folder_title(name: str) -> str:
+    """Подпись папки глобальных требований без SF: короткий код типа (ar, nfr, sr) — заглавными."""
+    return name.upper() if len(name) <= 3 else name
+
+
 def place(path: Path, features: list[Feature]) -> str:
     """Подпись файла для списков: «Фича → SF (файл)», «Глобальные требования → SF-G (файл)»."""
     global_root = DOCS_DIR / GLOBAL_SF_DIR
@@ -66,7 +71,7 @@ def place(path: Path, features: list[Feature]) -> str:
         top = path.relative_to(global_root).parts
         file = "" if path.name == INDEX_NAME else f" ({path.name})"
         if len(top) > 1:
-            return f"Глобальные требования → {sf_title(global_root / top[0]) or top[0]}{file}"
+            return f"Глобальные требования → {sf_title(global_root / top[0]) or folder_title(top[0])}{file}"
         return f"Глобальные требования{file}"
     for f in features:
         if path.parent == f.folder:
