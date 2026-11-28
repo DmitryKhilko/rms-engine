@@ -6,7 +6,6 @@
     css/extra.css  — стили сайта;
     js/sections.js — сворачивание разделов страницы;
     js/passport.js — перенос «паспорта» страницы под заголовок первого уровня;
-    js/tabs.js     — вкладка открывает index.md группы, даже если он не первый пункт левого меню;
     passport.html  — «паспорт» страницы: значения из метаданных (Front Matter).
   Скрипты CI лежат отдельно, в папке py/ движка (не в custom/, чтобы не попадать на сайт).
   Стили и скрипты встраиваются в страницу отсюда, а не подключаются через extra_css и extra_javascript:
@@ -44,8 +43,5 @@
   </script>
   <script>
 {% include "js/sections.js" %}
-  </script>
-  <script>
-{% include "js/tabs.js" %}
   </script>
 {% endblock %}

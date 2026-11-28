@@ -125,8 +125,7 @@ GLOBAL_SF = "<GLOBAL_SF>"
 
 # Неизменная часть меню — стандартная структура docs/. Элемент: ("Название", "путь.md") — страница; ("Название",
 # [элементы]) — группа; "путь.md" без названия — индекс группы (первым элементом группы: щелчок на группе открывает
-# эту страницу). Если index.md группы должен стоять в левом меню не первым, он пишется обычным пунктом с
-# названием, а вкладка группы перечисляется в TAB_HOME файла custom/js/tabs.js: она открывает index.md папки.
+# эту страницу).
 NAV = [
     ("О продукте", "index.md"),
     ("Проект", "project/index.md"),
@@ -135,15 +134,18 @@ NAV = [
         ("Бизнес-требования", "requirements/business-context/business-requirements.md"),
         REGISTRY,
     ]),
+    # Вкладка открывает первую страницу группы — обзор методики; остальные документы — его подпункты
     ("Методика", [
-        ("Глоссарий", "methodology/glossary.md"),
-        ("Методика ведения требований", "methodology/index.md"),
-        ("Виды функциональностей", [
-            "methodology/kinds/index.md",
-            ("Список (LIST)", "methodology/kinds/list.md"),
+        ("Методика ведения требований", [
+            "methodology/index.md",
+            ("Глоссарий", "methodology/glossary.md"),
+            ("Виды функциональностей", [
+                "methodology/kinds/index.md",
+                ("Список (LIST)", "methodology/kinds/list.md"),
+            ]),
+            ("Правила тест-дизайна", "methodology/test-design.md"),
+            ("Каталог шагов", "methodology/steps-catalog.md"),
         ]),
-        ("Правила тест-дизайна", "methodology/test-design.md"),
-        ("Каталог шагов", "methodology/steps-catalog.md"),
     ]),
     ("Архив", "requirements-archive/index.md"),
 ]
