@@ -136,13 +136,13 @@ NAV = [
     ]),
     ("Методика", [
         "methodology/index.md",
+        ("Глоссарий", "methodology/glossary.md"),
         ("Виды функциональностей", [
             "methodology/kinds/index.md",
             ("Список (LIST)", "methodology/kinds/list.md"),
         ]),
         ("Правила тест-дизайна", "methodology/test-design.md"),
         ("Каталог шагов", "methodology/steps-catalog.md"),
-        ("Термины", "methodology/glossary.md"),
     ]),
     ("Архив", "requirements-archive/index.md"),
 ]
