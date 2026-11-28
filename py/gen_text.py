@@ -32,7 +32,7 @@ def templates(kind: str) -> dict[str, str]:
         anchor = f"{kind.lower()}-typical-{m.group(1)}-{m.group(2)}"
         block = re.search(r"^```markdown\n(.*?)^```$", section(text, anchor), re.MULTILINE | re.DOTALL)
         if block:
-            out[f"{kind} {m.group(1).upper()}-{m.group(2)}"] = block.group(1).replace("~~~", "```")
+            out[f"{kind} {m.group(1).upper()}-{m.group(2)}"] = block.group(1).replace("~~~", "```").replace(";--8<--", "--8<--")
     return out
 
 

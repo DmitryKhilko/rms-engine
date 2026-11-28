@@ -122,13 +122,13 @@
 ### Схема параметров запроса {#{якорь AR}-request-schema .collapsed}
 
 ~~~json
---8<-- "{путь api}/{AR}.request.schema.json"
+;--8<-- "{путь api}/{AR}.request.schema.json"
 ~~~
 
 ### Схема ответа 200 {#{якорь AR}-response-200-schema .collapsed}
 
 ~~~json
---8<-- "{путь api}/{AR}.response.200.schema.json"
+;--8<-- "{путь api}/{AR}.response.200.schema.json"
 ~~~
 ```
 
